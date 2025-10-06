@@ -1,0 +1,85 @@
+<template>
+  <div class="container">
+    <h1>Submit Form</h1>
+
+    <component
+      :is="currentStep"
+      :formData="formData"
+      @next="goNext"
+      @back="goBackToContractForm"
+      @error="showError"
+    />
+
+    <p v-if="errorMessage" style="color:red">{{ errorMessage }}</p>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import ContractForm from './components/ContractForm.vue'
+import DetailForm from './components/DetailForm.vue'
+import OtpForm from './components/OtpForm.vue'
+import FinalSubmit from './components/FinalSubmit.vue'
+
+const steps = [ContractForm, DetailForm, OtpForm, FinalSubmit]
+const currentStepIndex = ref(0)
+const currentStep = computed(() => steps[currentStepIndex.value])
+const errorMessage = ref("")
+
+const formData = ref({
+  contractNumber: "",
+  name: "",
+  nik: "",
+  address: "",
+  contractDate: "",
+  birthDate: "",
+  otp: ""
+})
+
+// Fungsi lanjut ke step berikutnya
+function goNext() {
+  errorMessage.value = ""
+  if (currentStepIndex.value < steps.length - 1) {
+    currentStepIndex.value++
+  }
+}
+
+// Fungsi kembali ke form kontrak (step awal)
+function goBackToContractForm() {
+  currentStepIndex.value = 0
+}
+
+// Menampilkan error dari komponen anak
+function showError(msg) {
+  errorMessage.value = msg
+}
+</script>
+
+<style>
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 20px;
+  font-family: sans-serif;
+}
+
+input,
+button {
+  display: block;
+  margin: 10px 0;
+  padding: 8px;
+  width: 100%;
+}
+
+button {
+  background: #42b983;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+</style>

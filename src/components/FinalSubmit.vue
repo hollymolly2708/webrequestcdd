@@ -63,7 +63,7 @@ async function submitForm() {
     });
 
     console.log("Response:", response.data);
-    alert("✅ Data berhasil dikirim ke backend!");
+    alert("✅ Data berhasil dikirim ke FIFWS!");
     isSubmitted.value = true;
   } catch (error) {
     console.error("❌ Gagal mengirim data:", error);

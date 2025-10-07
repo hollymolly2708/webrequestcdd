@@ -1,13 +1,13 @@
 <template>
   <div class="form-wrapper">
     <div class="card">
-      <h2 class="title">Verifikasi Kontrak</h2>
-      <p class="subtitle">Masukkan nomor kontrak Anda untuk melanjutkan</p>
+      <h2 class="title">Form Index</h2>
+      <p class="subtitle">Masukkan nomor kontrak</p>
 
       <input
         v-model="localData.contractNumber"
         type="text"
-        placeholder="Masukkan Contract Number"
+        placeholder="Contract Number"
         class="input"
       />
 
@@ -44,7 +44,7 @@ async function validateContract() {
     if (response.data.data === false) {
       emit('next')
     } else {
-      emit('error', 'Contract Number sudah terdaftar')
+      alert("Contract number tidak valid karena sudah terdaftar!");
     }
   } catch (error) {
     console.error(error)

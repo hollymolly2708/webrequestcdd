@@ -48,9 +48,10 @@ function requestOtp() {
 
 function verifyOtp() {
   if (localData.otp === generatedOtp) {
+    alert("Verifikasi OTP berhasil");
     emit("next");
   } else {
-    emit("error", "OTP Tidak Valid");
+    alert("OTP Tidak Valid");
   }
 }
 </script>

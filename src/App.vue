@@ -57,7 +57,7 @@ function showError(msg) {
 
 <style>
 .container {
-  max-width: 500px;
+  max-width: 800px;
   margin: auto;
   padding: 20px;
   font-family: sans-serif;

@@ -41,10 +41,10 @@ async function validateContract() {
       params: { contractNumber: localData.contractNumber },
     })
 
-    if (response.data.data === false) {
+    if (response.data.data === true) {
       emit('next')
     } else {
-      alert("Contract number tidak valid karena sudah terdaftar!");
+      alert("Contract number tidak valid");
     }
   } catch (error) {
     console.error(error)

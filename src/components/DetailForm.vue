@@ -64,71 +64,140 @@
         <p><b>NAMA - TTD</b></p>
       </div>
 
+      <div class="checkbox-container">
+        <input type="checkbox" id="agreement" v-model="isChecked" />
+        <label for="agreement">Saya setuju dengan syarat dan ketentuan</label>
+      </div>
+
       <div class="search-section">
-        <input
-          v-model="contractNumber"
-          type="text"
-          placeholder="Masukkan nomor kontrak"
-          class="input"
-        />
-        <button class="btn" @click="fetchContract">Selanjutnya</button>
+        <button 
+          class="btn" 
+          @click="fetchContract" 
+          :disabled="!isChecked || !isDataLoaded || loading"
+        >
+          {{ loading ? "Memuat..." : "Selanjutnya" }}
+        </button>
       </div>
 
       <div v-if="errorMessage" class="error">{{ errorMessage }}</div>
-      <div v-if="loading" class="loading">Memuat data...</div>
-    </div>
+      </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { reactive, ref, watch } from 'vue';
 
-const contractNumber = ref('')
-const data = ref({})
-const loading = ref(false)
-const errorMessage = ref('')
+// Props & emit
+const props = defineProps(["formData"]);
+const emit = defineEmits(['next', 'error', 'update:formData']); // Tambahkan update:formData
 
-const fetchContract = async () => {
-  if (!contractNumber.value) {
-    errorMessage.value = 'Nomor kontrak tidak boleh kosong'
-    return
+// Reactive state for form data
+const data = reactive({
+  nama: '',
+  nik: '',
+  alamat: '',
+  contractNumber: '',
+  tanggalKontrak: ''
+});
+
+const loading = ref(false);
+const errorMessage = ref('');
+const isChecked = ref(false);
+const isDataLoaded = ref(false); // <-- State baru untuk status data
+
+// Fetch contract detail from API
+async function fetchContractDetail(contractNumber) {
+  if (!contractNumber) {
+    errorMessage.value = '';
+    isDataLoaded.value = false;
+    Object.assign(data, {
+      nama: '',
+      nik: '',
+      alamat: '',
+      contractNumber: '',
+      tanggalKontrak: ''
+    });
+    return;
   }
 
-  loading.value = true
-  errorMessage.value = ''
+  loading.value = true;
+  errorMessage.value = '';
+  isDataLoaded.value = false;
 
   try {
-    const res = await fetch(
-      `http://localhost:8080/detail-contract?contractNumber=${contractNumber.value}`
-    )
-    const json = await res.json()
+    const res = await fetch(`http://localhost:8080/detail-contract?contractNumber=${contractNumber}`);
+    const json = await res.json();
 
     if (json.code === 200 && json.data) {
-      data.value = json.data
+      Object.assign(data, json.data);
+
+      // Membuat objek baru untuk di-emit
+      const updatedFormData = {
+        ...props.formData,
+        contractId: json.data.contractId || '', // <-- contractId terpenting
+        name: json.data.nama || '',
+        nik: json.data.nik || '',
+        address: json.data.alamat || '',
+        contractNumber,
+        contractDate: json.data.tanggalKontrak || ''
+      };
+      
+      // Update formData di parent (App.vue)
+      emit('update:formData', updatedFormData);
+      
+      isDataLoaded.value = true;
+      errorMessage.value = '';
     } else {
-      data.value = {}
-      errorMessage.value = 'Data tidak ditemukan'
+      errorMessage.value = 'Data tidak ditemukan';
+      isDataLoaded.value = false;
+      Object.assign(data, {
+        nama: '',
+        nik: '',
+        alamat: '',
+        contractNumber: '',
+        tanggalKontrak: ''
+      });
     }
   } catch (err) {
-    console.error(err)
-    errorMessage.value = 'Terjadi kesalahan saat mengambil data'
+    errorMessage.value = 'Terjadi kesalahan saat mengambil data';
+    isDataLoaded.value = false;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
+// Watch perubahan nomor kontrak dari parent props dan fetch data baru
+watch(
+  () => props.formData.contractNumber,
+  (newContractNumber) => {
+    fetchContractDetail(newContractNumber);
+  },
+  { immediate: true }
+);
+
+// Format tanggal ke format lokal Indonesia
 const formatDate = (dateStr) => {
-  if (!dateStr) return ''
-  const date = new Date(dateStr)
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
   return date.toLocaleDateString('id-ID', {
     day: '2-digit',
     month: 'long',
     year: 'numeric'
-  })
+  });
+};
+
+// Tombol Selanjutnya
+function fetchContract() {
+  // Hanya lanjut jika checkbox dicentang DAN data sudah dimuat
+  if (!isChecked.value || !isDataLoaded.value) return; 
+  
+  errorMessage.value = '';
+  emit('next');
 }
 </script>
 
 <style scoped>
+/* Style sama seperti kode asli */
 .wrapper {
   display: flex;
   justify-content: center;
@@ -169,16 +238,34 @@ ol {
 }
 
 .signature {
-  text-align: right;
-  margin-top: 2rem;
+  text-align: left;
 }
 
 .name-line {
   margin-bottom: 0.3rem;
 }
 
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 2rem 0 1rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.checkbox-container input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.checkbox-container label {
+  cursor: pointer;
+  user-select: none;
+}
+
 .search-section {
-  margin-top: 2rem;
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -199,9 +286,15 @@ ol {
   padding: 0.6rem 1.2rem;
   border-radius: 6px;
   cursor: pointer;
+  transition: background-color 0.3s;
 }
 
-.btn:hover {
+.btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
   background-color: #36a973;
 }
 

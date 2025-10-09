@@ -18,7 +18,7 @@
             <label for="otp" class="otp-label">Masukkan OTP</label>
             <input
               id="otp"
-              v-model="localData.otp"
+              v-model="otpInput"
               placeholder="••••"
               class="otp-input"
               maxlength="6"
@@ -32,26 +32,63 @@
 </template>
 
 <script setup>
-import { reactive, ref } from "vue";
+import { ref } from "vue";
 
 const props = defineProps(["formData"]);
+console.log("Props di OtpForm:", props.formData)
 const emit = defineEmits(["next", "error"]);
 
-const localData = reactive(props.formData);
+// state OTP
 const otpRequested = ref(false);
-let generatedOtp = "6789"; // dummy OTP
+const generatedOtp = ref("");
+const otpInput = ref("");
 
-function requestOtp() {
-  otpRequested.value = true;
-  alert("OTP dikirim ke nomor terdaftar: " + generatedOtp);
+// request OTP dari backend menggunakan contractId terbaru dari parent
+async function requestOtp() {
+  const contractId = props.formData.contractId;
+  console.log("ContractId saat request:", contractId);
+
+  if (!contractId) {
+    alert("Contract ID tidak ditemukan.");
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `http://localhost:8080/request-otp?contractId=${contractId}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+      }
+    );
+
+    const json = await res.json();
+
+    if (json.code === 200 && json.data?.otpCode) {
+      generatedOtp.value = json.data.otpCode;
+      otpRequested.value = true;
+          alert(`OTP berhasil dikirim ke nomor terdaftar. Kode OTP: ${generatedOtp.value}`);
+    } else {
+      alert("Gagal mengirim OTP. Coba lagi.");
+    }
+  } catch (err) {
+    alert("Terjadi kesalahan saat meminta OTP.");
+    console.error(err);
+  }
 }
 
+// verifikasi OTP
 function verifyOtp() {
-  if (localData.otp === generatedOtp) {
+  if (!otpInput.value) {
+    alert("Silakan masukkan OTP terlebih dahulu.");
+    return;
+  }
+
+  if (otpInput.value === generatedOtp.value) {
     alert("Verifikasi OTP berhasil");
     emit("next");
   } else {
-    alert("OTP Tidak Valid");
+    alert("OTP tidak valid");
   }
 }
 </script>

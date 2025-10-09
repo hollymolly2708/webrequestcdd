@@ -30,6 +30,7 @@ import axios from 'axios'
 const props = defineProps(['formData'])
 const emit = defineEmits(['next', 'error'])
 
+// Menggunakan reactive untuk data lokal yang berasal dari props
 const localData = reactive(props.formData)
 const loading = ref(false)
 
@@ -37,6 +38,7 @@ async function validateContract() {
   if (!localData.contractNumber) return
   loading.value = true
   try {
+    // API Call untuk validasi
     const response = await axios.get('http://localhost:8080/validate', {
       params: { contractNumber: localData.contractNumber },
     })
@@ -56,6 +58,7 @@ async function validateContract() {
 </script>
 
 <style scoped>
+/* Style sama seperti kode asli */
 .form-wrapper {
   display: flex;
   justify-content: center;

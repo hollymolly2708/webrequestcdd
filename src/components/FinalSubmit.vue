@@ -77,6 +77,7 @@ function backToContractForm() {
 </script>
 
 <style scoped>
+/* Style sama seperti kode asli */
 .form-wrapper {
   display: flex;
   justify-content: center;

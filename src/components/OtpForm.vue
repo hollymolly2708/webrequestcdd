@@ -42,10 +42,11 @@ const emit = defineEmits(["next", "error"]);
 const otpRequested = ref(false);
 const generatedOtp = ref("");
 const otpInput = ref("");
+const contractId = props.formData.contractId;
 
 // request OTP dari backend menggunakan contractId terbaru dari parent
 async function requestOtp() {
-  const contractId = props.formData.contractId;
+ 
   console.log("ContractId saat request:", contractId);
 
   if (!contractId) {
@@ -78,18 +79,30 @@ async function requestOtp() {
 }
 
 // verifikasi OTP
-function verifyOtp() {
-  if (!otpInput.value) {
-    alert("Silakan masukkan OTP terlebih dahulu.");
-    return;
+async function verifyOtp() {
+  const contractId = props.formData.contractId;
+  try{
+    const res = await fetch(`http://localhost:8080/validate-otp?contractId=${contractId}&otpCode=${otpInput.value}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json"}
+    }
+    );
+
+    const json = await res.json();
+
+    if(json.code == 200){
+      alert("Verifikasi OTP berhasil");
+      emit("next");
+    } else{
+      alert(json.data)
+    }
+  } catch (err) {
+    alert("Terjadi kesalahan saat verifikasi OTP.");
+    console.error(err);
   }
 
-  if (otpInput.value === generatedOtp.value) {
-    alert("Verifikasi OTP berhasil");
-    emit("next");
-  } else {
-    alert("OTP tidak valid");
-  }
+ 
 }
 </script>
 

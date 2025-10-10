@@ -71,3 +71,5 @@ function backToContractForm() {
   50% { transform: translateY(-10px);}
 }
 </style>
+
+desgin lebih catchy dan elegan lagi dong

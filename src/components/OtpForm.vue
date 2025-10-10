@@ -8,11 +8,7 @@
 
       <div class="otp-section">
         <!-- 🔘 Tombol utama request OTP -->
-        <button
-          class="btn-request"
-          @click="requestOtp"
-          :disabled="otpRequested"
-        >
+        <button class="btn-request" @click="requestOtp" :disabled="otpRequested">
           {{ otpRequested ? "OTP Telah Dikirim" : "Kirim OTP" }}
         </button>
 
@@ -38,6 +34,21 @@
         </transition>
       </div>
     </div>
+
+    <!-- 💬 Custom Alert Modal -->
+    <transition name="fade">
+      <div v-if="showAlert" class="alert-overlay" @click="closeAlert">
+        <div class="alert-box" @click.stop>
+          <div class="alert-icon" :class="alertType">
+            <span v-if="alertType === 'success'">✅</span>
+            <span v-else-if="alertType === 'error'">❌</span>
+            <span v-else>ℹ️</span>
+          </div>
+          <p class="alert-message">{{ alertMessage }}</p>
+          <button class="alert-btn" @click="closeAlert">Tutup</button>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -52,10 +63,25 @@ const generatedOtp = ref("");
 const otpInput = ref("");
 const contractId = props.formData.contractId;
 
+// === Custom Alert State ===
+const showAlert = ref(false);
+const alertMessage = ref("");
+const alertType = ref("info"); // success | error | info
+
+function showCustomAlert(message, type = "info") {
+  alertMessage.value = message;
+  alertType.value = type;
+  showAlert.value = true;
+}
+
+function closeAlert() {
+  showAlert.value = false;
+}
+
 // === Fungsi untuk minta OTP ===
 async function requestOtp() {
   if (!contractId) {
-    alert("Contract ID tidak ditemukan.");
+    showCustomAlert("Contract ID tidak ditemukan.", "error");
     return;
   }
 
@@ -69,14 +95,15 @@ async function requestOtp() {
     if (json.code === 200 && json.data?.otpCode) {
       generatedOtp.value = json.data.otpCode;
       otpRequested.value = true;
-      alert(
-        `OTP berhasil dikirim ke nomor terdaftar.\nKode OTP: ${generatedOtp.value}`
+      showCustomAlert(
+        `OTP berhasil dikirim ke nomor terdaftar.\nKode OTP: ${generatedOtp.value}`,
+        "success"
       );
     } else {
-      alert("Gagal mengirim OTP. Coba lagi.");
+      showCustomAlert("Gagal mengirim OTP. Coba lagi.", "error");
     }
   } catch (err) {
-    alert("Terjadi kesalahan saat meminta OTP.");
+    showCustomAlert("Terjadi kesalahan saat meminta OTP.", "error");
     console.error(err);
   }
 }
@@ -92,13 +119,13 @@ async function verifyOtp() {
     const json = await res.json();
 
     if (json.code === 200) {
-      alert("Verifikasi OTP berhasil");
-      emit("next");
+      showCustomAlert("Verifikasi OTP berhasil!", "success");
+      setTimeout(() => emit("next"), 1000);
     } else {
-      alert(json.data);
+      showCustomAlert(json.data || "Kode OTP salah.", "error");
     }
   } catch (err) {
-    alert("Terjadi kesalahan saat verifikasi OTP.");
+    showCustomAlert("Terjadi kesalahan saat verifikasi OTP.", "error");
     console.error(err);
   }
 }
@@ -107,6 +134,7 @@ async function verifyOtp() {
 function resetOtpRequest() {
   otpRequested.value = false;
   otpInput.value = "";
+  showCustomAlert("Kamu bisa request OTP ulang sekarang.", "info");
 }
 </script>
 
@@ -116,7 +144,6 @@ function resetOtpRequest() {
   display: flex;
   justify-content: center;
   align-items: center;
- 
 }
 
 /* === Card === */
@@ -131,23 +158,6 @@ function resetOtpRequest() {
   transition: all 0.35s ease;
   position: relative;
   overflow: hidden;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  top: -60%;
-  left: -40%;
-  width: 180%;
-  height: 200%;
-  background: radial-gradient(circle at top, #d6f5ef, transparent 60%);
-  z-index: 0;
-  opacity: 0.4;
-}
-
-.card * {
-  position: relative;
-  z-index: 1;
 }
 
 /* === Text === */
@@ -259,7 +269,76 @@ function resetOtpRequest() {
   background: #f9fffb;
 }
 
+/* === Custom Alert === */
+.alert-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99;
+  backdrop-filter: blur(3px);
+}
+
+.alert-box {
+  background: #fff;
+  padding: 2rem 2.5rem;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  animation: popIn 0.35s ease;
+  width: 320px;
+}
+
+.alert-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.alert-message {
+  font-size: 1rem;
+  color: #2d3436;
+  margin-bottom: 1.5rem;
+  white-space: pre-line;
+}
+
+.alert-btn {
+  background: #42b983;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.alert-btn:hover {
+  background: #37a774;
+}
+
+.alert-icon.success span {
+  color: #2ecc71;
+}
+.alert-icon.error span {
+  color: #e74c3c;
+}
+.alert-icon.info span {
+  color: #3498db;
+}
+
 /* === Animation === */
+@keyframes popIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.35s ease, transform 0.35s ease;

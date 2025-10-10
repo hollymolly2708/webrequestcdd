@@ -2,9 +2,12 @@
   <div class="form-wrapper">
     <div class="card">
       <h2 class="title">Verifikasi OTP</h2>
-      <p class="subtitle">Silakan minta OTP terlebih dahulu untuk melanjutkan</p>
+      <p class="subtitle">
+        Silakan minta OTP terlebih dahulu untuk melanjutkan proses verifikasi
+      </p>
 
       <div class="otp-section">
+        <!-- 🔘 Tombol utama request OTP -->
         <button
           class="btn-request"
           @click="requestOtp"
@@ -13,17 +16,24 @@
           {{ otpRequested ? "OTP Telah Dikirim" : "Kirim OTP" }}
         </button>
 
+        <!-- 🧩 Muncul setelah OTP diminta -->
         <transition name="fade">
           <div v-if="otpRequested" class="otp-input-section">
-            <label for="otp" class="otp-label">Masukkan OTP</label>
+            <label for="otp" class="otp-label">Masukkan Kode OTP</label>
             <input
               id="otp"
               v-model="otpInput"
-              placeholder="••••"
+              placeholder="••••••"
               class="otp-input"
               maxlength="6"
             />
+
             <button class="btn-verify" @click="verifyOtp">Verifikasi</button>
+
+            <!-- 🔁 Tombol kecil Kirim Ulang -->
+            <button class="btn-resend" @click="resetOtpRequest">
+              Kirim Ulang
+            </button>
           </div>
         </transition>
       </div>
@@ -35,20 +45,15 @@
 import { ref } from "vue";
 
 const props = defineProps(["formData"]);
-console.log("Props di OtpForm:", props.formData)
 const emit = defineEmits(["next", "error"]);
 
-// state OTP
 const otpRequested = ref(false);
 const generatedOtp = ref("");
 const otpInput = ref("");
 const contractId = props.formData.contractId;
 
-// request OTP dari backend menggunakan contractId terbaru dari parent
+// === Fungsi untuk minta OTP ===
 async function requestOtp() {
- 
-  console.log("ContractId saat request:", contractId);
-
   if (!contractId) {
     alert("Contract ID tidak ditemukan.");
     return;
@@ -57,18 +62,16 @@ async function requestOtp() {
   try {
     const res = await fetch(
       `http://localhost:8080/request-otp?contractId=${contractId}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" }
-      }
+      { method: "POST", headers: { "Content-Type": "application/json" } }
     );
-
     const json = await res.json();
 
     if (json.code === 200 && json.data?.otpCode) {
       generatedOtp.value = json.data.otpCode;
       otpRequested.value = true;
-          alert(`OTP berhasil dikirim ke nomor terdaftar. Kode OTP: ${generatedOtp.value}`);
+      alert(
+        `OTP berhasil dikirim ke nomor terdaftar.\nKode OTP: ${generatedOtp.value}`
+      );
     } else {
       alert("Gagal mengirim OTP. Coba lagi.");
     }
@@ -78,89 +81,111 @@ async function requestOtp() {
   }
 }
 
-// verifikasi OTP
+// === Fungsi untuk verifikasi OTP ===
 async function verifyOtp() {
-  const contractId = props.formData.contractId;
-  try{
-    const res = await fetch(`http://localhost:8080/validate-otp?contractId=${contractId}&otpCode=${otpInput.value}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json"}
-    }
+  try {
+    const res = await fetch(
+      `http://localhost:8080/validate-otp?contractId=${contractId}&otpCode=${otpInput.value}`,
+      { method: "POST", headers: { "Content-Type": "application/json" } }
     );
 
     const json = await res.json();
 
-    if(json.code == 200){
+    if (json.code === 200) {
       alert("Verifikasi OTP berhasil");
       emit("next");
-    } else{
-      alert(json.data)
+    } else {
+      alert(json.data);
     }
   } catch (err) {
     alert("Terjadi kesalahan saat verifikasi OTP.");
     console.error(err);
   }
+}
 
- 
+// === Fungsi untuk reset agar bisa kirim ulang ===
+function resetOtpRequest() {
+  otpRequested.value = false;
+  otpInput.value = "";
 }
 </script>
 
 <style scoped>
+/* === Wrapper === */
 .form-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80vh;
-  background: linear-gradient(135deg, #f0fdf4, #ffffff);
+ 
 }
 
+/* === Card === */
 .card {
   background: #ffffff;
-  padding: 2rem 2.5rem;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 2.5rem 2.8rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   width: 100%;
   max-width: 420px;
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-}
-
-.title {
   text-align: center;
-  color: #333;
-  font-size: 1.6rem;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 180%;
+  height: 200%;
+  background: radial-gradient(circle at top, #d6f5ef, transparent 60%);
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.card * {
+  position: relative;
+  z-index: 1;
+}
+
+/* === Text === */
+.title {
+  font-size: 1.7rem;
+  color: #2d3436;
+  font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .subtitle {
-  text-align: center;
-  color: #777;
+  color: #636e72;
   font-size: 0.95rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.8rem;
+  line-height: 1.4;
 }
 
-.otp-section {
-  text-align: center;
-}
-
-.btn-request {
-  background-color: #42b983;
-  color: white;
+/* === Buttons === */
+.btn-request,
+.btn-verify {
+  width: 100%;
+  padding: 0.9rem;
   border: none;
-  padding: 0.9rem 1.4rem;
-  border-radius: 10px;
+  border-radius: 12px;
+  color: white;
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  width: 100%;
+  box-shadow: 0 4px 14px rgba(66, 185, 131, 0.3);
+}
+
+.btn-request {
+  background: #42b983;
 }
 
 .btn-request:hover:not(:disabled) {
-  background-color: #36a973;
+  background: #37a774;
+  transform: translateY(-2px);
 }
 
 .btn-request:disabled {
@@ -168,58 +193,80 @@ async function verifyOtp() {
   cursor: not-allowed;
 }
 
+.btn-verify {
+  background: #3498db;
+  box-shadow: 0 4px 14px rgba(52, 152, 219, 0.3);
+}
+
+.btn-verify:hover {
+  background: #2d86c8;
+  transform: translateY(-2px);
+}
+
+/* 🔁 Tombol Kirim Ulang */
+.btn-resend {
+  background: none;
+  border: none;
+  color: #3498db;
+  font-size: 0.9rem;
+  margin-top: 0.6rem;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.btn-resend:hover {
+  color: #1e6eb7;
+  text-decoration: underline;
+}
+
+/* === OTP Section === */
+.otp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  text-align: center;
+}
+
 .otp-input-section {
   margin-top: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 1rem;
   align-items: center;
 }
 
 .otp-label {
   font-weight: 600;
-  color: #555;
+  color: #2d3436;
+  letter-spacing: 0.5px;
 }
 
 .otp-input {
-  width: 60%;
-  padding: 0.6rem;
-  font-size: 1.2rem;
-  letter-spacing: 5px;
+  width: 65%;
+  padding: 0.7rem;
+  font-size: 1.3rem;
+  letter-spacing: 6px;
   text-align: center;
-  border: 2px solid #dcdcdc;
-  border-radius: 8px;
+  border: 2px solid #dfe6e9;
+  border-radius: 10px;
   outline: none;
   transition: all 0.25s ease;
 }
 
 .otp-input:focus {
   border-color: #42b983;
-  background: #f9fffa;
+  box-shadow: 0 0 6px rgba(66, 185, 131, 0.3);
+  background: #f9fffb;
 }
 
-.btn-verify {
-  background-color: #3498db;
-  color: white;
-  border: none;
-  padding: 0.8rem 1.3rem;
-  border-radius: 10px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  width: 100%;
-}
-
-.btn-verify:hover {
-  background-color: #2980b9;
-}
-
+/* === Animation === */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+  transform: translateY(-10px);
 }
 </style>

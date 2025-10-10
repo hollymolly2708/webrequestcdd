@@ -61,9 +61,9 @@ async function validateContract() {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 80vh;
-  background: linear-gradient(135deg, #e0f7fa, #ffffff);
+ 
 }
+
 
 .card {
   background: white;
@@ -94,35 +94,45 @@ async function validateContract() {
 
 .input {
   width: 100%;
-  padding: 0.8rem 1rem;
-  border: 1.5px solid #d0d0d0;
-  border-radius: 8px;
-  font-size: 1rem;
+  padding: 0.85rem 1.2rem;
+  border: 1.5px solid #ccc;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 500;
   outline: none;
-  transition: border 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #aaa;
+  font-weight: 400;
 }
 
 .input:focus {
   border-color: #42b983;
-  box-shadow: 0 0 4px rgba(66, 185, 131, 0.3);
+  box-shadow: 0 0 6px rgba(66, 185, 131, 0.35);
 }
 
 .btn {
   width: 100%;
-  margin-top: 1.5rem;
+  margin-top: 1.8rem;
   background-color: #42b983;
   color: white;
   border: none;
-  padding: 0.9rem;
-  border-radius: 10px;
-  font-size: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.25s ease, transform 0.2s ease;
-  box-shadow: 0 4px 12px rgba(66, 185, 131, 0.3);
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  box-shadow: 0 6px 14px rgba(66, 185, 131, 0.4);
+  user-select: none;
 }
 
 .btn:hover:not(:disabled) {
-  background-color: #36a973;
+  background-color: #369c6f;
   transform: translateY(-2px);
 }
 
@@ -130,6 +140,7 @@ async function validateContract() {
   background-color: #a6d8be;
   cursor: not-allowed;
 }
+
 
 .loader {
   display: inline-block;

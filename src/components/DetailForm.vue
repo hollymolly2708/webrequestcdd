@@ -1,5 +1,6 @@
 <template>
   <div class="wrapper">
+
     <div class="letter-card">
       <h2 class="title">SURAT PERMOHONAN PERUBAHAN TANGGAL JATUH TEMPO</h2>
 
@@ -201,7 +202,7 @@ function fetchContract() {
 .wrapper {
   display: flex;
   justify-content: center;
-  padding: 3rem 1rem;
+  
   background: #fdfdfd;
 }
 

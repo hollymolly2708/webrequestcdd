@@ -1,13 +1,14 @@
 <template>
   <div class="form-wrapper">
     <div class="card">
-      <h2 class="title">Form Index</h2>
-      <p class="subtitle">Masukkan nomor kontrak</p>
+      <div class="icon">📄</div>
+      <h2 class="title">Masukkan Nomor Kontrak</h2>
+      <p class="subtitle">Silakan masukkan nomor kontrak Anda untuk melanjutkan</p>
 
       <input
         v-model="localData.contractNumber"
         type="text"
-        placeholder="Contract Number"
+        placeholder="Cth: 1234567890123"
         class="input"
       />
 
@@ -30,7 +31,6 @@ import axios from 'axios'
 const props = defineProps(['formData'])
 const emit = defineEmits(['next', 'error'])
 
-// Menggunakan reactive untuk data lokal yang berasal dari props
 const localData = reactive(props.formData)
 const loading = ref(false)
 
@@ -38,7 +38,6 @@ async function validateContract() {
   if (!localData.contractNumber) return
   loading.value = true
   try {
-    // API Call untuk validasi
     const response = await axios.get('http://localhost:8080/validate', {
       params: { contractNumber: localData.contractNumber },
     })
@@ -58,7 +57,6 @@ async function validateContract() {
 </script>
 
 <style scoped>
-/* Style sama seperti kode asli */
 .form-wrapper {
   display: flex;
   justify-content: center;
@@ -69,21 +67,21 @@ async function validateContract() {
 
 .card {
   background: white;
-  padding: 2rem 2.5rem;
+  padding: 3rem 2.5rem;
   border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
   width: 100%;
   max-width: 420px;
   text-align: center;
-  transition: transform 0.3s ease;
 }
 
-.card:hover {
-  transform: translateY(-3px);
+.icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
 }
 
 .title {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.8rem;
   font-size: 1.6rem;
   color: #333;
 }
@@ -115,15 +113,17 @@ async function validateContract() {
   background-color: #42b983;
   color: white;
   border: none;
-  padding: 0.8rem;
-  border-radius: 8px;
+  padding: 0.9rem;
+  border-radius: 10px;
   font-size: 1rem;
   cursor: pointer;
-  transition: background 0.25s ease;
+  transition: background 0.25s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(66, 185, 131, 0.3);
 }
 
 .btn:hover:not(:disabled) {
   background-color: #36a973;
+  transform: translateY(-2px);
 }
 
 .btn:disabled {

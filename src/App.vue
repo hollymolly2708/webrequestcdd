@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <h1>Submit Form</h1>
+   
 
     <component
       :is="currentStep"
@@ -71,12 +71,14 @@ function showError(msg) {
 
 <style>
 .container {
-  max-width: 800px;
-  margin: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
   padding: 20px;
+  background-color: #f9f9f9;
   font-family: sans-serif;
 }
-
 input,
 button {
   display: block;

@@ -1,5 +1,5 @@
 <template>
-  <div class="thank-wrapper">
+
     <div class="thank-card">
       <div class="icon">🎉</div>
       <h2 class="title">Terima Kasih!</h2>
@@ -8,7 +8,7 @@
         🔄 Kembali ke Form Kontrak
       </button>
     </div>
-  </div>
+  
 </template>
 
 <script setup>
@@ -20,22 +20,16 @@ function backToContractForm() {
 </script>
 
 <style scoped>
-.thank-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 80vh;
-  background: linear-gradient(135deg, #f0fdf4, #ffffff);
-  padding: 1rem;
-}
+
 
 .thank-card {
+  width: 30%;
+  height:30%;
   background: white;
   padding: 3rem 2.5rem;
-  border-radius: 16px;
+  border-radius: 30px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.1);
   text-align: center;
-  max-width: 400px;
   animation: fadeIn 0.5s ease;
 }
 

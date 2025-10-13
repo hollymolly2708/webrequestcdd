@@ -62,7 +62,6 @@
         <p>Debitur/Konsumen,</p>
         <br /><br /><br />
         <p class="name-line">{{ data.nama || '..................................' }}</p>
-        <p><b>NAMA - TTD</b></p>
       </div>
 
       <div class="checkbox-container">
@@ -244,6 +243,7 @@ ol {
 
 .name-line {
   margin-bottom: 0.3rem;
+  font-weight: bold;
 }
 
 .checkbox-container {

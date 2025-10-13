@@ -60,11 +60,10 @@ function showCustomAlert(message, type = "info", autoNext = false) {
   alertType.value = type;
   showAlert.value = true;
 
-  // Jika alert sukses, beri jeda 2 detik sebelum lanjut otomatis
-  if (autoNext) {
+  // Jika alert gagal, beri jeda 2 detik sebelum tertutup otomatis
+  if (!autoNext) {
     autoNextTimer = setTimeout(() => {
       closeAlert();
-      emit("next");
     }, 2000);
   }
 }
@@ -87,6 +86,7 @@ async function validateContract() {
 
     if (response.data.data === true) {
       showCustomAlert("Nomor kontrak valid ✅", "success", true);
+      emit("next");
     } else {
       showCustomAlert("Nomor kontrak tidak valid ❌", "error");
     }
